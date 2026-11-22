@@ -12,7 +12,7 @@
         "logseq": "0.10.15",
         "meshlab": "2025.07",
         "neovim": "stable",
-        "node": "24.11.0",
+        "node": "26.13.1",
         "octave": "11.3.0",
         "ollama": "0.18.3",
         "pandoc": "3.8",

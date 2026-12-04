@@ -20,7 +20,6 @@ repos/
 .kompanion/envs.ps1
 
 # Dot-directories:
-
 .config/github-copilot/
 .config/gh/
 .continue/*
@@ -30,6 +29,7 @@ repos/
 .local/*
 .logseq/*
 .securecoder/*
+.spyder-py3/*
 .vscode/*
 .vscode-shared/*
 .zettlr/*

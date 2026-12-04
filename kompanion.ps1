@@ -896,6 +896,33 @@ function Invoke-ConfigureCurl {
     }
 }
 
+function Invoke-ConfigureDeno {
+    Write-Head "* Configuring Deno..."
+
+    $target  = $null
+    $version = $KOMPANION_SETUP.version.deno
+    $url     = Get-PackageVersionedUrl "deno"
+    $output = "$env:KOMPANION_TEMP\deno.zip"
+    $path   = "$env:KOMPANION_BIN\deno"
+
+    $success = Invoke-DlUnzipInstall $path $url $output -Target $target
+
+    if ($success) {
+        Set-KompanionEnvVar -Name "DENO_HOME" -Value "$path"
+        Set-KompanionEnvVar -Name "DENO_INSTALL_ROOT" -Value "$env:DENO_HOME"
+        Set-KompanionEnvVar -Name "DENO_INSTALL" -Value "$env:DENO_HOME"
+        Set-KompanionEnvVar -Name "DENO_DIR" -Value "$env:KOMPANION_CACHE\deno"
+
+        # Corporate firewall by-pass
+        Set-KompanionEnvVar -Name "DENO_TLS_CA_STORE" -Value "system"
+
+        Initialize-AddToPath -Directory "$env:DENO_HOME"
+        Initialize-AddToPath -Directory "$env:DENO_HOME\bin"
+    } else {
+        Write-Warn "Failed to install Deno, skipping configuration..."
+    }
+}
+
 function Invoke-ConfigureDevToys {
     Write-Head "* Configuring DevToys..."
 
@@ -2061,8 +2088,30 @@ function Invoke-ConfigureUv {
     $success = Invoke-DlUnzipInstall $path $url $output -Target $target
 
     if ($success) {
+        # As per Kompanion standards only:
         Set-KompanionEnvVar -Name "UV_HOME" -Value "$path"
+
+        # Where uv is installed:
+        Set-KompanionEnvVar -Name "UV_INSTALL" -Value "$env:UV_HOME"
+
+        # Root of uv cache:
+        Set-KompanionEnvVar `
+            -Name "UV_CACHE_DIR" `
+            -Value "$env:KOMPANION_CACHE\uv"
+
+        # Additional cache directories:
+        Set-KompanionEnvVar `
+            -Name "UV_PYTHON_INSTALL_DIR" `
+            -Value "$env:UV_CACHE_DIR\python"
+        Set-KompanionEnvVar `
+            -Name "UV_TOOL_DIR"     `
+            -Value "$env:UV_CACHE_DIR\tools"
+        Set-KompanionEnvVar `
+            -Name "UV_TOOL_BIN_DIR" `
+            -Value "$env:UV_CACHE_DIR\bin"
+
         Initialize-AddToPath -Directory "$env:UV_HOME"
+        Initialize-AddToPath -Directory "$env:UV_TOOL_BIN_DIR"
     } else {
         Write-Warn "Failed to install Astral UV, skipping configuration..."
     }
@@ -2179,6 +2228,28 @@ function Invoke-ConfigureZettlr {
         Write-Warn "Failed to install Zettlr, skipping configuration..."
     }
 }
+
+function Invoke-ConfigureZig {
+    Write-Head "* Configuring Zig..."
+
+    $version = $KOMPANION_SETUP.version.zig
+    $url     = Get-PackageVersionedUrl "zig"
+    $target  = "zig-x86_64-windows-$version"
+    $output = "$env:KOMPANION_TEMP\zig.zip"
+    $path   = "$env:KOMPANION_BIN"
+
+    $success = Invoke-DlUnzipInstall $path $url $output -Target $target
+
+    if ($success) {
+        Set-KompanionEnvVar -Name "ZIG_HOME" -Value "$path\$target"
+        Initialize-AddToPath -Directory "$env:ZIG_HOME"
+
+        Set-KompanionEnvVar -Name "ZIG_GLOBAL_CACHE_DIR" `
+            -Value "$env:KOMPANION_CACHE\zig"
+    } else {
+        Write-Warn "Failed to install Zig, skipping configuration..."
+    }
+}
 #endregion: software_configurations
 
 #region: modules_config
@@ -2266,10 +2337,14 @@ function Start-KompanionConfigure {
 
     Invoke-ConfigureDotNET
     Invoke-ConfigureMingW64
+    Invoke-ConfigureDeno
     Invoke-ConfigureNode
     Invoke-ConfigureRust
+    Invoke-ConfigureZig
     Invoke-ConfigureUv
-    Invoke-ConfigureWinPython
+
+    # Deprecated with uv being the preferred Python source
+    # Invoke-ConfigureWinPython
 
     if ($Config.lang.coq)         { Invoke-ConfigureCoq }
     if ($Config.lang.elm)         { Invoke-ConfigureElm }
@@ -2284,7 +2359,11 @@ function Start-KompanionConfigure {
     # Make sure this is a git repository to allow updates:
     if (-not (Test-Path -Path "$env:KOMPANION_DIR\.git")) {
         Write-Warn "Kompanion downloaded as zip, getting repository..."
-        $gitUrl = if ($KOMPANION_SETUP.url.kompanion_git) { $KOMPANION_SETUP.url.kompanion_git } else { "https://github.com/wallytutor/kompanion.git" }
+        $gitUrl = if ($KOMPANION_SETUP.url.kompanion_git) {
+            $KOMPANION_SETUP.url.kompanion_git
+        } else {
+            "https://github.com/wallytutor/kompanion.git"
+        }
 
         & git clone $gitUrl "$env:KOMPANION_REPO\kompanion"
 
@@ -2310,6 +2389,7 @@ function Start-KompanionMain {
     Set-KompanionEnvVar -Name "KOMPANION_BIN"   -Value "$KOMPANION_ROOT\.kompanion\bin"
     Set-KompanionEnvVar -Name "KOMPANION_LOGS"  -Value "$KOMPANION_ROOT\.kompanion\logs"
     Set-KompanionEnvVar -Name "KOMPANION_TEMP"  -Value "$KOMPANION_ROOT\.kompanion\temp"
+    Set-KompanionEnvVar -Name "KOMPANION_CACHE" -Value "$KOMPANION_ROOT\.kompanion\cache"
 
     # Override it here even if declared globally so that this works in Antigravity
     Set-KompanionEnvVar -Name "KOMPANION_SOURCE" -Value "$KOMPANION_ROOT\kompanion.ps1"

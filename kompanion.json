@@ -1,5 +1,6 @@
 {
     "version": {
+        "deno": "2.9.8",
         "devtoys": "2.0.9.0",
         "dotnet": "10.0.300",
         "erlang": "28.4.1",
@@ -20,12 +21,14 @@
         "quarto": "1.9.38",
         "ripgrep": "15.1.0",
         "typst": "0.15.0",
-        "uv": "0.11.2"
+        "uv": "0.11.2",
+        "zig": "0.17.1"
     },
     "url": {
         "blender": "https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.5/blender-4.5.4-windows-x64.zip",
         "coq": "https://github.com/rocq-prover/platform/releases/download/2025.01.0/Coq-Platform-release-2025.01.0-version.8.20.2025.01-Windows-x86_64.exe",
         "curl": "https://curl.se/windows/dl-8.16.0_13/curl-8.16.0_13-win64-mingw.zip",
+        "deno": "https://github.com/denoland/deno/releases/download/v{0}/deno-x86_64-pc-windows-msvc.zip",
         "devtoys": "https://github.com/DevToys-app/DevToys/releases/download/v{0}/devtoys_win_x64_portable.zip",
         "dotnet": "https://builds.dotnet.microsoft.com/dotnet/Sdk/{0}/dotnet-sdk-{0}-win-x64.zip",
         "drawio": "https://github.com/jgraph/drawio-desktop/releases/download/v29.0.3/draw.io-29.0.3-windows.zip",
@@ -83,7 +86,8 @@
         "vscode": "https://update.code.visualstudio.com/latest/win32-x64-archive/stable",
         "winpython": "https://github.com/winpython/winpython/releases/download/17.2.20251012/WinPython64-3.13.8.0dotb1.zip",
         "_winpython": "https://github.com/winpython/winpython/releases/download/17.2.20260307final/WinPython64-3.13.12.0dot.zip",
-        "zettlr": "https://github.com/Zettlr/Zettlr/releases/download/v4.2.0/Zettlr-4.2.0-x64.exe"
+        "zettlr": "https://github.com/Zettlr/Zettlr/releases/download/v4.2.0/Zettlr-4.2.0-x64.exe",
+        "zig": "https://ziglang.org/download/{0}/zig-x86_64-windows-{0}.zip"
     },
     "config": {
         "rust": {

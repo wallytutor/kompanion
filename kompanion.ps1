@@ -2156,21 +2156,9 @@ function Invoke-ConfigureWinPython {
         Set-KompanionEnvVar -Name "PYTHON_HOME" `
             -Value "$env:WINPYTHON_HOME\python"
 
-        # Path to IPython profiles, history, etc.:
-        Set-KompanionEnvVar -Name "IPYTHONDIR" `
-            -Value "$env:KOMPANION_DIR\.ipython"
-
         # Jupyter to be used with IJulia (if any) and data path:
         Set-KompanionEnvVar -Name "JUPYTER" `
             -Value "$env:PYTHON_HOME\Scripts\jupyter.exe"
-
-        # Path to Jupyter kernels, etc.:
-        Set-KompanionEnvVar -Name "JUPYTER_DATA_DIR" `
-            -Value "$env:KOMPANION_DIR\.jupyter"
-
-        # Required for jupyter kernels to work:
-        Set-KompanionEnvVar -Name "JUPYTER_PATH" `
-            -Value "$env:JUPYTER_DATA_DIR"
 
         # Point quarto to the right python:
         Set-KompanionEnvVar -Name "QUARTO_PYTHON" `
@@ -2375,6 +2363,23 @@ function Start-KompanionConfigure {
         & git pull
         & KompanionRebuild
     }
+
+    ###
+    # IPython and Jupyter must be configured independently of Python,
+    # as we use uv and these are local setups to override the system.
+    ###
+
+    # Path to IPython profiles, history, etc.:
+    Set-KompanionEnvVar -Name "IPYTHONDIR" `
+        -Value "$env:KOMPANION_DIR\.ipython"
+
+    # Path to Jupyter kernels, etc.:
+    Set-KompanionEnvVar -Name "JUPYTER_DATA_DIR" `
+        -Value "$env:KOMPANION_DIR\.jupyter"
+
+    # Required for jupyter kernels to work:
+    Set-KompanionEnvVar -Name "JUPYTER_PATH" `
+        -Value "$env:JUPYTER_DATA_DIR"
 }
 
 function Start-KompanionMain {

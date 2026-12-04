@@ -10,6 +10,7 @@ repos/
 
 # Created by Kompanion:
 .kompanion/bin/
+.kompanion/cache/
 .kompanion/logs/
 .kompanion/temp/
 .kompanion/*.lock

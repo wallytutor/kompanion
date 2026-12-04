@@ -39,7 +39,7 @@
     "workbench.tree.indent": 12,
     // Use a custom icon and color theme:
     "workbench.iconTheme": "bearded-icons",
-    "workbench.colorTheme": "Bearded Theme Aquarelle Cymbidium",
+    "workbench.colorTheme": "Bearded Theme Vivid Black",
     // Add a clearly visible ruler (language dependent position):
     "workbench.colorCustomizations": {
         "editorRuler.foreground": "#3d17e4",

@@ -506,5 +506,7 @@
     "geminicodeassist.displayInlineContextHint": false,
     "MATLAB.showFeatureNotAvailableError": false,
     "http.systemCertificatesNode": true,
-    "haskell.manageHLS": "GHCup"
+    "haskell.manageHLS": "GHCup",
+    "deno.forcePushBasedDiagnostics": true,
+    "zig.zls.enabled": "on"
 }

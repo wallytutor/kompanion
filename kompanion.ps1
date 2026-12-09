@@ -35,6 +35,9 @@ $GLOBAL:KOMPANION_CREATED_ENVS = New-Object System.Collections.ArrayList
 
 # Default configuration template (used when .kompanion/kompanion.json is not present):
 $DEFAULT_CONFIG = [PSCustomObject]@{
+    flags = [PSCustomObject]@{
+        DEBUG = $false
+    }
     base = [PSCustomObject]@{
         devtoys     = $false
         drawio      = $false
@@ -45,6 +48,7 @@ $DEFAULT_CONFIG = [PSCustomObject]@{
         lessmsi     = $false
         logseq      = $false
         miktex      = $false
+        mingw64     = $false
         nteract     = $false
         nvim        = $false
         pandoc      = $false
@@ -54,14 +58,19 @@ $DEFAULT_CONFIG = [PSCustomObject]@{
     }
     lang = [PSCustomObject]@{
         coq         = $false
+        deno        = $true
+        dotnet      = $false
         elm         = $false
         erlang      = $false
         haskell     = $false
         julia       = $false
+        node        = $false
         octave      = $false
         perl        = $false
         racket      = $false
+        rust        = $false
         rlang       = $false
+        zig         = $false
     }
     simu = [PSCustomObject]@{
         blender     = $false
@@ -77,6 +86,7 @@ $DEFAULT_CONFIG = [PSCustomObject]@{
         paraview    = $false
         prepomax    = $false
         radcal      = $false
+        salome      = $false
         su2         = $false
         tesseract   = $false
     }
@@ -136,7 +146,7 @@ function Initialize-AddToPath {
         if (!(Test-InPath $Directory)) {
             $env:Path = "$Directory;" + $env:Path
         }
-    } else {
+    } elseif ($KOMPANION_DEBUG) {
         Write-Bad "* Not prepending missing path to environment: $Directory"
     }
 }
@@ -207,8 +217,15 @@ function Read-Json {
     Get-Content -Path $Path -Raw | ConvertFrom-Json
 }
 
-$KOMPANION_ROOT = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Definition }
-if (-not $KOMPANION_ROOT) { $KOMPANION_ROOT = $PWD.Path }
+$KOMPANION_ROOT = if ($PSScriptRoot) {
+    $PSScriptRoot
+} else {
+    Split-Path -Parent $MyInvocation.MyCommand.Definition
+}
+if (-not $KOMPANION_ROOT) {
+    $KOMPANION_ROOT = $PWD.Path
+}
+
 $KOMPANION_SETUP = Read-Json (Join-Path $KOMPANION_ROOT "kompanion.json")
 
 function Set-LockedPkg {
@@ -1752,19 +1769,32 @@ function Invoke-ConfigurePrePoMax {
 function Invoke-ConfigureQuarto {
     Write-Head "* Configuring Quarto..."
 
-    $target  = $null
-    $version = $KOMPANION_SETUP.version.quarto
-    $url     = Get-PackageVersionedUrl "quarto"
-    $output  = "$env:KOMPANION_TEMP\quarto.zip"
-    $path    = "$env:KOMPANION_BIN\quarto-$version-win"
+    # $target  = $null
+    # $version = $KOMPANION_SETUP.version.quarto
+    # $url     = Get-PackageVersionedUrl "quarto"
+    # $output  = "$env:KOMPANION_TEMP\quarto.zip"
+    # $path    = "$env:KOMPANION_BIN\quarto-$version-win"
+    #
+    # $success = Invoke-DlUnzipInstall $path $url $output -Target $target
+    #
+    # if ($success) {
+    #     # Set-KompanionEnvVar -Name "QUARTO_HOME" -Value "$path"
+    #     # Initialize-AddToPath -Directory "$env:QUARTO_HOME\bin"
+    # } else {
+    #     Write-Warn "Failed to install Quarto, skipping configuration..."
+    # }
 
-    $success = Invoke-DlUnzipInstall $path $url $output -Target $target
+    try {
+        & uv tool install quarto-cli
+        if (-not ($LASTEXITCODE -eq 0)) { throw "Failure" }
+    } catch {
+        Write-Warn "Failed to install Quarto, skipping configuration..."
+    }
 
     if ($success) {
-        Set-KompanionEnvVar -Name "QUARTO_HOME" -Value "$path"
-        Initialize-AddToPath -Directory "$env:QUARTO_HOME\bin"
+        # Set-KompanionEnvVar -Name "QUARTO_HOME" -Value "$path"
+        # Initialize-AddToPath -Directory "$env:QUARTO_HOME\bin"
     } else {
-        Write-Warn "Failed to install Quarto, skipping configuration..."
     }
 }
 
@@ -2111,6 +2141,7 @@ function Invoke-ConfigureUv {
             -Value "$env:UV_CACHE_DIR\bin"
 
         Initialize-AddToPath -Directory "$env:UV_HOME"
+        Initialize-AddToPath -Directory "$env:UV_CACHE_DIR\bin"
         Initialize-AddToPath -Directory "$env:UV_TOOL_BIN_DIR"
     } else {
         Write-Warn "Failed to install Astral UV, skipping configuration..."
@@ -2267,6 +2298,11 @@ function Start-KompanionConfigure {
         [pscustomobject]$Config
     )
 
+    $KOMPANION_DEBUG = $Config.flags.DEBUG
+
+    # Rust requires generally this:
+    if ($Config.lang.rust) { $Config.base.mingw64 = $true }
+
     # ---
     # Languages come last because some packages might override them
     # (especially Python that is used everywhere).
@@ -2282,8 +2318,12 @@ function Start-KompanionConfigure {
     Invoke-ConfigureLiteXL
     Invoke-ConfigureGit
     Invoke-ConfigureGithubCLI
+    Invoke-ConfigureUv
     Invoke-ConfigureQuarto
     Invoke-ConfigureTypst
+
+    # Deprecated with uv being the preferred Python source
+    # Invoke-ConfigureWinPython
 
     if ($Config.base.devtoys)     { Invoke-ConfigureDevToys }
     if ($Config.base.drawio)      { Invoke-ConfigureDrawio }
@@ -2294,6 +2334,7 @@ function Start-KompanionConfigure {
     if ($Config.base.lessmsi)     { Invoke-ConfigureLessMsi }
     if ($Config.base.logseq)      { Invoke-ConfigureLogseq }
     if ($Config.base.miktex)      { Invoke-ConfigureMikTex }
+    if ($Config.base.mingw64)     { Invoke-ConfigureMingW64 }
     if ($Config.base.nteract)     { Invoke-ConfigureNteract }
     if ($Config.base.nvim)        { Invoke-ConfigureNeovim }
     if ($Config.base.pandoc)      { Invoke-ConfigurePandoc }
@@ -2302,8 +2343,6 @@ function Start-KompanionConfigure {
     if ($Config.base.zettlr)      { Invoke-ConfigureZettlr }
 
     Write-Good "`n> Starting Kompanion simulation tools configuration..."
-
-    Invoke-ConfigureSalome
 
     if ($Config.simu.blender)     { Invoke-ConfigureBlender }
     if ($Config.simu.dwsim)       { Invoke-ConfigureDwsim }
@@ -2318,31 +2357,26 @@ function Start-KompanionConfigure {
     if ($Config.simu.paraview)    { Invoke-ConfigureParaView }
     if ($Config.simu.prepomax)    { Invoke-ConfigurePrePoMax }
     if ($Config.simu.radcal)      { Invoke-ConfigureRadcal }
+    if ($Config.simu.salome)      { Invoke-ConfigureSalome }
     if ($Config.simu.su2)         { Invoke-ConfigureSu2 }
     if ($Config.simu.tesseract)   { Invoke-ConfigureTesseract }
 
     Write-Good "`n> Starting Kompanion languages configuration..."
 
-    Invoke-ConfigureDotNET
-    Invoke-ConfigureMingW64
-    Invoke-ConfigureDeno
-    Invoke-ConfigureNode
-    Invoke-ConfigureRust
-    Invoke-ConfigureZig
-    Invoke-ConfigureUv
-
-    # Deprecated with uv being the preferred Python source
-    # Invoke-ConfigureWinPython
-
     if ($Config.lang.coq)         { Invoke-ConfigureCoq }
+    if ($Config.lang.deno)        { Invoke-ConfigureDeno }
+    if ($Config.lang.dotnet)      { Invoke-ConfigureDotNET }
     if ($Config.lang.elm)         { Invoke-ConfigureElm }
     if ($Config.lang.erlang)      { Invoke-ConfigureErlang }
     if ($Config.lang.haskell)     { Invoke-ConfigureHaskell }
     if ($Config.lang.julia)       { Invoke-ConfigureJulia }
+    if ($Config.lang.node)        { Invoke-ConfigureNode }
     if ($Config.lang.octave)      { Invoke-ConfigureOctave }
     if ($Config.lang.perl)        { Invoke-ConfigurePerl }
     if ($Config.lang.racket)      { Invoke-ConfigureRacket }
+    if ($Config.lang.rust)        { Invoke-ConfigureRust }
     if ($Config.lang.rlang)       { Invoke-ConfigureRlang }
+    if ($Config.lang.zig)         { Invoke-ConfigureZig }
 
     # Make sure this is a git repository to allow updates:
     if (-not (Test-Path -Path "$env:KOMPANION_DIR\.git")) {

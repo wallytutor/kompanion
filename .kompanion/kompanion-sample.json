@@ -1,4 +1,7 @@
 {
+    "flags": {
+        "DEBUG": false
+    },
     "base": {
         "devtoys":     false,
         "drawio":      false,
@@ -9,6 +12,7 @@
         "lessmsi":     false,
         "logseq":      false,
         "miktex":      false,
+        "mingw64":     false,
         "nteract":     false,
         "nvim":        false,
         "pandoc":      false,
@@ -18,14 +22,19 @@
     },
     "lang": {
         "coq":         false,
+        "deno":        false,
+        "dotnet":      false,
         "elm":         false,
         "erlang":      false,
         "haskell":     false,
         "julia":       false,
+        "node":        false,
         "octave":      false,
         "perl":        false,
         "racket":      false,
-        "rlang":       false
+        "rust":        false,
+        "rlang":       false,
+        "zig":         false
     },
     "simu": {
         "blender":     false,
@@ -42,6 +51,7 @@
         "prepomax":    false,
         "radcal":      false,
         "su2":         false,
+        "salome":      false,
         "tesseract":   false
     }
 }

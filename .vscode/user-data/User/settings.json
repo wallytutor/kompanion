@@ -508,5 +508,6 @@
     "http.systemCertificatesNode": true,
     "haskell.manageHLS": "GHCup",
     "deno.forcePushBasedDiagnostics": true,
-    "zig.zls.enabled": "on"
+    "zig.zls.enabled": "on",
+    "update.showReleaseNotes": false
 }

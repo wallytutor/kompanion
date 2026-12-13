@@ -1749,7 +1749,7 @@ function Invoke-ConfigurePoppler {
 function Invoke-ConfigurePrePoMax {
     Write-Head "* Configuring PrePoMax..."
 
-    $target = "PrePoMax v2.5.0"
+    $target = "PrePoMax v3.0.0"
     $url    = $KOMPANION_SETUP.url.prepomax
     $output = "$env:KOMPANION_TEMP\prepomax.zip"
     $path   = "$env:KOMPANION_BIN"
